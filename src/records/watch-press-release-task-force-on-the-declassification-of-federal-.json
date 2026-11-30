@@ -1,0 +1,22 @@
+{
+  "id": "watch-press-release-task-force-on-the-declassification-of-federal-",
+  "topic": "epstein",
+  "title": "Press Release\n\t\tTask Force on the Declassification of Federal Secrets Releases Report on Status of JFK Assassination Files\n\n\t\t\t\tNovember 30,",
+  "date": "2026-11-30",
+  "kind": "document",
+  "status": "verified",
+  "summary": "New release spotted by the source watcher (https://oversight.house.gov/release). Matched keywords: declassif, jfk. Awaiting editorial review — summary to be written from the primary source.",
+  "sources": [
+    {
+      "label": "Primary source",
+      "url": "https://oversight.house.gov/release/task-force-on-the-declassification-of-federal-secrets-releases-report-on-status-of-jfk-assassination-files/"
+    }
+  ],
+  "tags": [
+    "watcher",
+    "declassif",
+    "jfk"
+  ],
+  "added": "2026-11-30",
+  "reviewed": false
+}

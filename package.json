@@ -1,0 +1,7 @@
+{
+  "name": "deepstate-files",
+  "private": true,
+  "scripts": {
+    "test": "python3 -B -W ignore::ResourceWarning -m unittest discover -s tests -v"
+  }
+}

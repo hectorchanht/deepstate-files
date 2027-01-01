@@ -1,32 +1,19 @@
 """Offline checks: every record can be published, the built site has no dead inner link, and the watcher
 files only new, real releases. Run: npm test"""
 import contextlib
-import html.parser
 import io
 import json
 import os
 import re
-import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from datetime import date
 from unittest import mock
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
-import build  # noqa: E402
-import watch  # noqa: E402
-
-
-class Links(html.parser.HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.hrefs = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag == "a":
-            self.hrefs.append(dict(attrs).get("href", ""))
+from helper import ROOT, build_into, links, read  # first: it puts build.py and tools/ on the import path
+import build
+import watch
 
 
 class Records(unittest.TestCase):
@@ -55,13 +42,11 @@ class Site(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.dist = os.path.join(tmp.name, "dist")
-        with mock.patch.object(build, "DIST", cls.dist), contextlib.redirect_stdout(io.StringIO()):
-            build.main()
+        build_into(cls.dist)
         cls.topics, cls.records = build.load()
 
     def read(self, path):
-        with open(os.path.join(self.dist, path), encoding="utf-8") as f:
-            return f.read()
+        return read(self.dist, path)
 
     def test_every_record_has_a_page_with_its_sources(self):
         for r in self.records:
@@ -82,11 +67,10 @@ class Site(unittest.TestCase):
             for name in files:
                 if not name.endswith(".html"):
                     continue
-                parser = Links()
                 # The search page builds its result links in a script; the parser reads markup only.
-                parser.feed(self.read(os.path.relpath(os.path.join(folder, name), self.dist)))
-                self.assertTrue(parser.hrefs)
-                for href in parser.hrefs:
+                hrefs = links(read(folder, name))
+                self.assertTrue(hrefs)
+                for href in hrefs:
                     if href.startswith("/"):
                         self.assertTrue(os.path.exists(os.path.join(self.dist, href.strip("/"), "index.html")), f"{folder}/{name} -> {href}")
 
@@ -145,8 +129,7 @@ class Watcher(unittest.TestCase):
             self.assertEqual(rid, "watch-epstein-records-part-1")
             self.assertIsNone(watch.file_record(item))
             self.assertIn("https://a.test/r/1", watch.known_urls())
-            with open(os.path.join(tmp, rid + ".json"), encoding="utf-8") as f:
-                record = json.load(f)
+            record = json.loads(read(tmp, rid + ".json"))
         self.assertIs(record["reviewed"], False)
         self.assertIn("PENDING REVIEW", build.build_record(record, build.load()[0]))
 
